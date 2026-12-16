@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Timetable Management System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <?!= include('Styles'); ?>
+</head>
+<body>
+<div id="login-screen" class="login-screen">
+
+
+  <div class="bg-mesh"></div>
+  <div class="bg-grid"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="card login-card">
+    <div class="success-overlay" id="successOverlay">
+      <div class="success-check">&#9989;</div>
+      <div class="success-text" id="success-text">Welcome</div>
+      <div class="success-sub">Redirecting to dashboard…</div>
+    </div>
+
+    <div class="logo-wrap">
+      <div class="logo-ring" aria-label="School logo">&#127968;</div>
+    </div>
+    <div class="school-name">
+      <h1>GP/MT/RAT/Kandenuwara Tamil Maha Vidyalaya</h1>
+      <div class="motto">Timetable Management System</div>
+    </div>
+    <div class="divider">
+      <div class="divider-line"></div>
+      <span class="divider-label">Secure Sign In</span>
+      <div class="divider-line"></div>
+    </div>
+
+    <div id="error-msg" class="error-msg" role="alert"></div>
+    <form id="login-form" novalidate>
+      
+      <div class="form-group">
+        <label for="username">Username or Email</label>
+        <div class="input-wrap">
+          <span class="input-icon">&#128100;</span>
+          <input type="text" id="username" name="username" placeholder="Enter your username or email" autocomplete="username" required />
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="input-wrap">
+          <span class="input-icon">&#128274;</span>
+          <input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required />
+          <button type="button" class="eye-btn" aria-label="Toggle password visibility">&#128065;&#8205;&#128475;</button>
+        </div>
+      </div>
+      <div class="options-row">
+        <label class="remember">
+          <input type="checkbox" id="remember" /> Remember me
+        </label>
+        <a href="#" class="forgot" id="forgot-password">Forgot password?</a>
+      </div>
+      <button type="submit" class="btn-login">Sign In</button>
+    </form>
+
+    <form id="force-password-form" hidden>
+      <div class="force-password-heading">Set a new password</div>
+      <p class="force-password-help">For account security, you must replace the temporary password before continuing.</p>
+      <div class="form-group">
+        <label for="new-password">New password</label>
+        <div class="input-wrap">
+          <span class="input-icon">&#128274;</span>
+          <input type="password" id="new-password" minlength="12" autocomplete="new-password" placeholder="At least 12 characters" required />
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="confirm-new-password">Confirm new password</label>
+        <div class="input-wrap">
+          <span class="input-icon">&#128273;</span>
+          <input type="password" id="confirm-new-password" minlength="12" autocomplete="new-password" placeholder="Re-enter new password" required />
+        </div>
+      </div>
+      <button type="submit" class="btn-login">Set New Password</button>
+    </form>
+    <div class="card-footer">
+      <span>Authorised school users only</span> &bull; Timetable Management System
+    </div>
+  </div>
+
+
+</div>
+<div id="app-shell" hidden>
+<div class="app-container">
+        <nav class="sidebar">
+            <div class="logo">
+                <h2>📅 Timetable</h2>
+                <p>Management System</p>
+            </div>
+            <ul class="nav-links">
+                <li class="active" data-section="dashboard" data-roles="ADMIN,PRINCIPAL,TEACHER">
+                    <span class="icon">📊</span>
+                    Dashboard
+                </li>
+                <li data-section="teachers" data-roles="ADMIN">
+                    <span class="icon">👨‍🏫</span>
+                    Teachers
+                </li>
+                <li data-section="subjects" data-roles="ADMIN">
+                    <span class="icon">📚</span>
+                    Subjects
+                </li>
+                <li data-section="classes" data-roles="ADMIN">
+                    <span class="icon">🏫</span>
+                    Classes
+                </li>
+                <li data-section="timetable" data-roles="ADMIN,PRINCIPAL,TEACHER">
+                    <span class="icon">📅</span>
+                    Timetable
+                </li>
+                <li data-section="periods" data-roles="ADMIN">
+                    <span class="icon">⏱️</span>
+                    Period Limits
+                </li>
+                <li data-section="settings" data-roles="ADMIN">
+                    <span class="icon">⚙️</span>
+                    Settings
+                </li>
+                <li data-section="users" data-roles="ADMIN">
+                    <span class="icon">👥</span>
+                    User Accounts
+                </li>
+            </ul>
+        </nav>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <h1 id="page-title">Dashboard</h1>
+                <div class="user-info">
+                    <span id="current-date"></span>
+                    <span id="sync-status" class="sync-status">Not connected</span>
+                    <span id="current-user-name" class="current-user-name"></span>
+                    <span id="current-user-role" class="role-badge"></span>
+                    <button id="retry-save-btn" class="btn-sync-online" type="button" hidden>Retry Save</button>
+                    <button id="reload-data-btn" class="btn-sync-online" type="button" hidden>Reload Latest</button>
+                    <button id="logout-btn" class="btn-logout" type="button">Logout</button>
+                </div>
+            </header>
+
+            <div class="content-area">
+                <!-- Dashboard Section -->
+                <section id="dashboard" class="section active">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">👨‍🏫</div>
+                            <div class="stat-info">
+                                <h3 id="total-teachers">0</h3>
+                                <p>Total Teachers</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">📚</div>
+                            <div class="stat-info">
+                                <h3 id="total-subjects">0</h3>
+                                <p>Total Subjects</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">🏫</div>
+                            <div class="stat-info">
+                                <h3 id="total-classes">0</h3>
+                                <p>Total Classes</p>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">📅</div>
+                            <div class="stat-info">
+                                <h3 id="total-slots">0</h3>
+                                <p>Scheduled Slots</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="quick-actions" id="quick-actions" data-admin-only>
+                        <h2>Quick Actions</h2>
+                        <div class="action-buttons">
+                            <button onclick="showSection('teachers')" class="action-btn">
+                                <span>➕</span> Add Teacher
+                            </button>
+                            <button onclick="showSection('subjects')" class="action-btn">
+                                <span>➕</span> Add Subject
+                            </button>
+                            <button onclick="showSection('classes')" class="action-btn">
+                                <span>➕</span> Add Class
+                            </button>
+                            <button onclick="showSection('timetable')" class="action-btn primary">
+                                <span>📅</span> Create Timetable
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="recent-activity" id="recent-activity">
+                        <h2>Recent Activity</h2>
+                        <div id="activity-list" class="activity-list">
+                            <p class="empty-state">No recent activity. Start by adding teachers and subjects.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Teachers Section -->
+                <section id="teachers" class="section">
+                    <div class="section-header">
+                        <h2>Teacher Management</h2>
+                        <button onclick="openModal('teacher-modal')" class="btn-primary" data-admin-only>Add Teacher</button>
+                    </div>
+                    <div class="search-bar">
+                        <input type="text" id="search-teacher" placeholder="Search teachers..." onkeyup="filterTeachers()">
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Subjects</th>
+                                    <th>Class Teacher</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="teachers-table">
+                                <tr class="empty-row">
+                                    <td colspan="7">No teachers added yet</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Subjects Section -->
+                <section id="subjects" class="section">
+                    <div class="section-header">
+                        <h2>Subject Management</h2>
+                        <button onclick="openModal('subject-modal')" class="btn-primary" data-admin-only>Add Subject</button>
+                    </div>
+                    <div class="search-bar">
+                        <input type="text" id="search-subject" placeholder="Search subjects by name or code..." onkeyup="filterSubjects()">
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Name</th>
+                                    <th>Duration (min)</th>
+                                    <th>Color</th>
+                                    <th>Assigned Teachers</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="subjects-table">
+                                <tr class="empty-row">
+                                    <td colspan="6">No subjects added yet</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Classes Section -->
+                <section id="classes" class="section">
+                    <div class="section-header">
+                        <h2>Class Management</h2>
+                        <button onclick="openModal('class-modal')" class="btn-primary" data-admin-only>Add Class</button>
+                    </div>
+                    <div class="search-bar">
+                        <input type="text" id="search-class" placeholder="Search classes by name, section or room..." onkeyup="filterClasses()">
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Class Name</th>
+                                    <th>Section</th>
+                                    <th>Capacity</th>
+                                    <th>Room</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="classes-table">
+                                <tr class="empty-row"><td colspan="5">No classes added yet</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- User Accounts Section (Administrator only) -->
+                <section id="users" class="section">
+                    <div class="section-header">
+                        <h2>User Account Management</h2>
+                        <button onclick="openUserModal()" class="btn-primary" data-admin-only>Create User Account</button>
+                    </div>
+                    <p class="section-description">Create Principal and Teacher sign-in accounts. Teacher accounts must be linked to an existing teacher profile.</p>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Username</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Teacher Profile</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-table">
+                                <tr class="empty-row"><td colspan="7">No user accounts loaded.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Timetable Section -->
+                <section id="timetable" class="section">
+                    <div class="section-header">
+                        <h2>Timetable</h2>
+                        <div class="timetable-controls">
+                            <div class="view-tabs">
+                                <button class="tab-btn active" data-view="class" onclick="switchTimetableView('class')">By Class</button>
+                                <button class="tab-btn" data-view="teacher" onclick="switchTimetableView('teacher')">By Teacher</button>
+                            </div>
+                            <div class="class-search" id="class-filter-group">
+                                <input type="text" id="timetable-class-search" placeholder="Search class..." onkeyup="filterClassSelect()" autocomplete="off">
+                                <select id="select-class" onchange="loadTimetable()">
+                                    <option value="">Select Class</option>
+                                </select>
+                            </div>
+                            <div class="class-search" id="teacher-filter-group" style="display:none;">
+                                <input type="text" id="timetable-teacher-search" placeholder="Search teacher..." onkeyup="filterTeacherSelect()" autocomplete="off">
+                                <select id="select-teacher" onchange="loadTeacherTimetable()">
+                                    <option value="">Select Teacher</option>
+                                </select>
+                            </div>
+                            <div id="teacher-own-view-label" class="teacher-own-view-label" hidden>Showing your personal timetable</div>
+                            <button onclick="clearTimetable()" class="btn-secondary" data-admin-only>Clear All</button>
+                            <button onclick="autoFillClassTeacher()" class="btn-secondary" data-admin-only>Auto-Fill Class Teacher</button>
+                            <button onclick="autoGenerateTimetable()" class="btn-primary" data-admin-only>Auto-Generate</button>
+                            <button onclick="exportTimetable()" class="btn-secondary">Export</button>
+                            <button onclick="printTimetable()" class="btn-primary">Print</button>
+                        </div>
+                    </div>
+
+                    <div class="timetable-grid-container">
+                        <div class="timetable-wrapper">
+                        <table class="timetable-grid" id="timetable-grid">
+                            <thead id="timetable-head">
+                            </thead>
+                            <tbody id="timetable-body">
+                            </tbody>
+                        </table>
+                        </div>
+                    </div>
+
+                    <div class="legend-section">
+                        <h3>Subject Legend</h3>
+                        <div id="subject-legend" class="legend-grid"></div>
+                    </div>
+                </section>
+
+                <!-- Periods Section -->
+                <section id="periods" class="section">
+                    <div class="section-header">
+                        <h2>Subject Period Limits</h2>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Subject</th>
+                                    <th>Grade 6</th>
+                                    <th>Grade 7</th>
+                                    <th>Grade 8</th>
+                                    <th>Grade 9</th>
+                                    <th>Grade 10</th>
+                                    <th>Grade 11</th>
+                                    <th>Grade 12</th>
+                                    <th>Grade 13</th>
+                                </tr>
+                            </thead>
+                            <tbody id="periods-table">
+                                <tr class="empty-row"><td colspan="9">No subjects added yet</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- Settings Section -->
+                <section id="settings" class="section">
+                    <div class="section-header">
+                        <h2>Settings</h2>
+                    </div>
+                    <div class="settings-grid">
+                        <div class="settings-card">
+                            <h3>School Information</h3>
+                            <div class="form-group">
+                                <label>School Name</label>
+                                <input type="text" id="school-name" placeholder="Enter school name">
+                            </div>
+                            <div class="form-group">
+                                <label>Academic Year</label>
+                                <input type="text" id="academic-year" placeholder="e.g., 2024-2025">
+                            </div>
+                            <button onclick="saveSettings()" class="btn-primary" data-admin-only>Save Settings</button>
+                        </div>
+
+                        <div class="settings-card">
+                            <h3>Time Slots Configuration</h3>
+                            <div class="form-group">
+                                <label>Working Days</label>
+                                <div class="days-checkbox-group">
+                                    <label class="checkbox-item"><input type="checkbox" class="day-checkbox" value="Monday" checked> Mon</label>
+                                    <label class="checkbox-item"><input type="checkbox" class="day-checkbox" value="Tuesday" checked> Tue</label>
+                                    <label class="checkbox-item"><input type="checkbox" class="day-checkbox" value="Wednesday" checked> Wed</label>
+                                    <label class="checkbox-item"><input type="checkbox" class="day-checkbox" value="Thursday" checked> Thu</label>
+                                    <label class="checkbox-item"><input type="checkbox" class="day-checkbox" value="Friday" checked> Fri</label>
+                                    <label class="checkbox-item"><input type="checkbox" class="day-checkbox" value="Saturday" checked> Sat</label>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Number of Periods</label>
+                                <input type="number" id="num-periods" value="8" min="1" max="12">
+                            </div>
+                            <div class="form-group">
+                                <label>Start Time</label>
+                                <input type="time" id="start-time" value="08:00">
+                            </div>
+                            <div class="form-group">
+                                <label>Period Duration (minutes)</label>
+                                <input type="number" id="period-duration" value="45" min="30" max="90">
+                            </div>
+                            <div class="form-group">
+                                <label>Break Duration (minutes)</label>
+                                <input type="number" id="break-duration" value="10" min="0" max="30">
+                            </div>
+                            <button onclick="updateTimeSlots()" class="btn-primary" data-admin-only>Update Time Slots</button>
+                        </div>
+
+                        <div class="settings-card">
+                            <h3>Data Management</h3>
+                            <div class="data-actions">
+                                <button onclick="exportAllData()" class="btn-secondary" data-admin-only>Export All Data</button>
+                                <button onclick="document.getElementById('import-file').click()" class="btn-secondary" data-admin-only>Import Data</button>
+                                <input type="file" id="import-file" accept=".json" onchange="importData(event)" style="display:none">
+                                <button onclick="clearAllData()" class="btn-danger" data-admin-only>Clear All Data</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Teacher Modal -->
+    <div id="teacher-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Teacher</h2>
+                <button class="close-btn" onclick="closeModal('teacher-modal')">&times;</button>
+            </div>
+            <form id="teacher-form" onsubmit="saveTeacher(event)">
+                <div class="form-group">
+                    <label>Teacher ID</label>
+                    <input type="text" id="teacher-id" placeholder="e.g., T001">
+                </div>
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="teacher-name" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="teacher-email" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input type="tel" id="teacher-phone">
+                </div>
+                <div class="form-group">
+                    <label>Assigned Subjects</label>
+                    <div id="teacher-subjects" class="checkbox-group"></div>
+                </div>
+                <div class="form-group">
+                    <label>Class Teacher For (Homeroom Class)</label>
+                    <select id="teacher-class">
+                        <option value="">None (Not a class teacher)</option>
+                    </select>
+                </div>
+                <input type="hidden" id="teacher-edit-id">
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal('teacher-modal')">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Teacher</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Subject Modal -->
+    <div id="subject-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Subject</h2>
+                <button class="close-btn" onclick="closeModal('subject-modal')">&times;</button>
+            </div>
+            <form id="subject-form" onsubmit="saveSubject(event)">
+                <div class="form-group">
+                    <label>Subject Code</label>
+                    <input type="text" id="subject-code" required>
+                </div>
+                <div class="form-group">
+                    <label>Subject Name</label>
+                    <input type="text" id="subject-name" required>
+                </div>
+                <div class="form-group">
+                    <label>Duration (minutes)</label>
+                    <input type="number" id="subject-duration" value="45" min="30" max="90">
+                </div>
+                <div class="form-group">
+                    <label>Color</label>
+                    <input type="color" id="subject-color" value="#3498db">
+                </div>
+                <div class="form-group">
+                    <label>Assign Teachers</label>
+                    <div id="subject-teachers" class="checkbox-group"></div>
+                </div>
+                <input type="hidden" id="subject-edit-id">
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal('subject-modal')">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Subject</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Class Modal -->
+    <div id="class-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Class</h2>
+                <button class="close-btn" onclick="closeModal('class-modal')">&times;</button>
+            </div>
+            <form id="class-form" onsubmit="saveClass(event)">
+                <div class="form-group">
+                    <label>Class Name</label>
+                    <input type="text" id="class-name" required>
+                </div>
+                <div class="form-group">
+                    <label>Section</label>
+                    <input type="text" id="class-section" required>
+                </div>
+                <div class="form-group">
+                    <label>Capacity</label>
+                    <input type="number" id="class-capacity" value="40" min="1">
+                </div>
+                <div class="form-group">
+                    <label>Room Number</label>
+                    <input type="text" id="class-room">
+                </div>
+                <input type="hidden" id="class-edit-id">
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal('class-modal')">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Class</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Slot Assignment Modal -->
+    <div id="slot-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Assign Slot</h2>
+                <button class="close-btn" onclick="closeModal('slot-modal')">&times;</button>
+            </div>
+            <form id="slot-form" onsubmit="assignSlot(event)">
+                <div class="slot-info">
+                    <span id="slot-day"></span> - <span id="slot-period"></span>
+                </div>
+                <div class="form-group">
+                    <label>Subject</label>
+                    <select id="slot-subject" required>
+                        <option value="">Select Subject</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Teacher</label>
+                    <select id="slot-teacher" required>
+                        <option value="">Select Teacher</option>
+                    </select>
+                </div>
+                <input type="hidden" id="slot-day-value">
+                <input type="hidden" id="slot-period-value">
+                <div class="modal-actions">
+                    <button type="button" class="btn-danger" onclick="clearSlot()">Clear Slot</button>
+                    <button type="button" class="btn-secondary" onclick="closeModal('slot-modal')">Cancel</button>
+                    <button type="submit" class="btn-primary">Assign</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Create User Account Modal -->
+    <div id="user-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create User Account</h2>
+                <button class="close-btn" onclick="closeModal('user-modal')">&times;</button>
+            </div>
+            <form id="user-form">
+                <div class="form-group">
+                    <label for="user-username">Username</label>
+                    <input type="text" id="user-username" minlength="3" maxlength="40" pattern="[A-Za-z0-9._-]+" required>
+                </div>
+                <div class="form-group">
+                    <label for="user-display-name">Full Name</label>
+                    <input type="text" id="user-display-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="user-email">Email</label>
+                    <input type="email" id="user-email">
+                </div>
+                <div class="form-group">
+                    <label for="user-role">Role</label>
+                    <select id="user-role" required>
+                        <option value="TEACHER">Teacher</option>
+                        <option value="PRINCIPAL">Principal</option>
+                    </select>
+                </div>
+                <div class="form-group" id="user-teacher-group">
+                    <label for="user-teacher-id">Linked Teacher Profile</label>
+                    <select id="user-teacher-id">
+                        <option value="">Select teacher profile</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="user-temp-password">Temporary Password</label>
+                    <input type="password" id="user-temp-password" minlength="12" autocomplete="new-password" required>
+                    <small class="field-help">At least 12 characters. The user must change it at first sign-in.</small>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal('user-modal')">Cancel</button>
+                    <button type="submit" class="btn-primary">Create Account</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+</div>
+
+</div>
+<?!= include('Client'); ?>
+</body>
+</html>
